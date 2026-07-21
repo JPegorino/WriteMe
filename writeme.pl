@@ -870,12 +870,12 @@ sub write_readme_html {
 	print $fh html_header($project_title);
 
 	print $fh "<h1>" . html_escape($project_title) . "</h1>\n\n";
-	print $fh qq(<p class="important">Do not edit this HTML file directly. Edit $INFO_CSV, then regenerate this file.</p>\n);
+	print $fh qq(<p class="important">Do not edit this HTML file directly. Edit $INFO_CSV, then regenerate this file with 'https://github.com/JPegorino/WriteMe'.</p>\n);
 
 	print_overview($fh, \%info, $date);
 
 	print $fh qq(<h2>Analysis Files</h2>\n);
-	print $fh qq(<p class="instruction">#~ File lines should have the format: File_name.extension\t# user-added file description</p>\n);
+	print $fh qq(<p class="instruction">#~ Data and analysis outputs</p>\n);
 
 	# Main loose files
 	print_section_tree(
@@ -919,7 +919,7 @@ sub write_readme_html {
 
 	# Temporary section
 	print $fh qq(<h2>Temporary</h2>\n);
-	print $fh qq(<p class="instruction">#~ Files and analyses kept for reference/convenience only, which could be safely deleted if needed.</p>\n);
+	print $fh qq(<p class="instruction">#~ Non-essential files and data kept only for reference/convenience.</p>\n);
 
 	if (-d "temporary") {
 		my $temporary_paths_ref = paths_under("temporary", \%tree);
@@ -981,11 +981,11 @@ sub write_readme_html {
 	}
 
 	print $fh qq(<h2>Analysis Notes</h2>\n);
-	print $fh qq(<p class="instruction">#~ Optionally, add any additional information about the data, scripts or results that would be useful to remember when analysing or re-using it.</p>\n);
+	print $fh qq(<p class="instruction">#~ Optional: additional information about the data, scripts or results to help with reuse.</p>\n);
 	print $fh qq(<div class="filebox">) . html_escape($info{"__META__/analysis_notes"} // "# Add notes here") . qq(</div>\n);
 
 	print $fh qq(<h2>Reproducibility Notes</h2>\n);
-	print $fh qq(<p class="instruction">#~ Optionally, add any key information needed to reproduce results.</p>\n);
+	print $fh qq(<p class="instruction">#~ Optional: key information for reproducing results.</p>\n);
 	print $fh qq(<div class="filebox">) . html_escape($info{"__META__/reproducibility_notes"} // "# Add reproducibility notes here") . qq(</div>\n);
 
 	print $fh qq(</body>\n</html>\n);
@@ -1219,21 +1219,21 @@ sub section_desc {
 
 	my %desc = (
 		raw_data =>
-			"#~ Raw data files, including data provided by collaborators. Raw data should be placed in a clearly named raw data directory where possible.",
+			"#~ Raw data files.",
 		data_records =>
-			"#~ Record useful information on data and analyses, e.g. metadata, script input files, checksums, file lists, and error/output logs.",
+			"#~ Miscellaneous data and analysis information, e.g. metadata, script input files, checksums, file lists, and error/output logs.",
 		manuscript =>
-			"#~ Add files and documents for any paper/manuscript in a dedicated subdirectory.",
+			"#~ Paper/manuscript files.",
 		figures =>
-			"#~ Add figure files and source files in a dedicated subdirectory.",
+			"#~ Figures and tables (final versions may be in 'manuscript').",
 		scripts =>
-			"#~ Add non-executable/general analysis scripts, especially scripts used in analysis conducted elsewhere.",
+			"#~ General analysis scripts (excluding in-situ executable scripts to e.g. generate figures).",
 		protocols =>
-			"#~ Add any documents outlining protocols followed.",
+			"#~ Protocols and SOPs followed.",
 		temporary =>
-			"#~ Add raw/intermediate data or results that are unnecessary long-term, but useful to refer to or keep in the short term.",
+			"#~  Non-essential data or results retained for reference or convenience in the short term only.",
 		legacy =>
-			"#~ Add data from previous analysis runs or older file versions that are retained only as a temporary record.",
+			"#~ Data or results from previous runs that were superseded (e.g. by re-analysis on an expanded or updated dataset).",
 	);
 
 	return $desc{$name} || "";
