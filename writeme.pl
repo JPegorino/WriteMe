@@ -637,10 +637,15 @@ sub write_info_csv {
 	}
 
 	for my $path (sort path_sort keys %tree) {
-		next if $path eq $INFO_CSV;
-		next if $path eq $README_HTML;
-
 		my $comment = exists $info{$path} ? $info{$path} : "";
+
+		if ($path eq $README_HTML && $comment eq "") {
+			$comment = "This README.";
+		}
+
+		if ($path eq $INFO_CSV && $comment eq "") {
+			$comment = "Editable comments table for this README file";
+		}
 
 		if ($path eq "raw_data/info.txt" && $comment eq "") {
 			$comment = "a text file listing the paths to external raw data files and directories:";
@@ -1059,6 +1064,26 @@ sub print_section_tree {
 	print $fh qq(</div>\n\n);
 }
 
+sub format_file_line {
+	my ($indent, $name, $comment) = @_;
+
+	my $line = $indent . $name;
+	$line .= "\t\t##~~ $comment" if defined $comment && $comment ne "";
+
+	return $line;
+}
+
+sub format_dir_line {
+	my ($indent, $name, $comment) = @_;
+
+	my $line = "";
+	$line .= "\n" if length($indent // "");
+	$line .= $indent . ">>> " . $name;
+	$line .= "\t\t##~~ $comment" if defined $comment && $comment ne "";
+
+	return $line;
+}
+
 sub emit_dir {
 	my ($dir_disp, $children_ref, $info_ref, $lines_ref, $ignore_ref) = @_;
 
@@ -1093,10 +1118,7 @@ sub emit_dir {
 		my $indent = "\t" x $depth;
 
 		my $comment = $info_ref->{$it->{full}} // "";
-		my $line = $indent . basename($it->{disp});
-		$line .= "\t# $comment" if $comment ne "";
-
-		push @$lines_ref, $line;
+		push @$lines_ref, format_file_line($indent, basename($it->{disp}), $comment);
 	}
 
 	# collapsed extension rows
@@ -1107,10 +1129,7 @@ sub emit_dir {
 		my $depth = ($dir_disp eq "") ? 0 : (($dir_disp =~ tr#/##) + 1);
 		my $indent = "\t" x $depth;
 
-		my $line = $indent . "$ext (x $count)";
-		$line .= "\t# $comment" if $comment ne "";
-
-		push @$lines_ref, $line;
+		push @$lines_ref, format_file_line($indent, "$ext (x $count)", $comment);
 	}
 
 	# dirs
@@ -1119,10 +1138,7 @@ sub emit_dir {
 		my $indent = "\t" x $depth;
 
 		my $comment = $info_ref->{$it->{full}} // "";
-		my $line = $indent . basename($it->{disp});
-		$line .= "\t# $comment" if $comment ne "";
-
-		push @$lines_ref, $line;
+		push @$lines_ref, format_dir_line($indent, basename($it->{disp}), $comment);
 
 		emit_dir($it->{disp}, $children_ref, $info_ref, $lines_ref, $ignore_ref);
 	}
