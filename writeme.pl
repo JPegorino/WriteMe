@@ -895,16 +895,22 @@ sub write_readme_html {
 
 	# raw_data directly below Main
 	if (-d "raw_data") {
+		my $desc = section_desc("raw_data");
+
+		my $info_lines = raw_data_info_lines();
+		$desc .= "\n" . $info_lines if $info_lines ne "";
+
 		print_section_tree(
 			$fh,
 			display_section_title("raw_data", $top_size{"raw_data"}),
-			section_desc("raw_data"),
+			$desc,
 			paths_under("raw_data", \%tree),
 			\%info,
 			1,
 			$ignore_ref
 		);
 	}
+
 
 	# Non-standard top-level dirs as analysis subsections
 	for my $analysis_dir (@{ analysis_dirs(\%tree) }) {
@@ -1253,6 +1259,27 @@ sub section_desc {
 	);
 
 	return $desc{$name} || "";
+}
+
+sub raw_data_info_lines {	# a function to display liens from 'info.txt' under 'raw_data' in thee html.
+	my $file = "raw_data/info.txt";
+	return "" unless -e $file;
+
+	open my $fh, "<", $file or do {
+		warn_msg("Cannot read $file: $!");
+		return "";
+	};
+
+	my @lines;
+	while (my $line = <$fh>) {
+		chomp $line;
+		$line =~ s/\r$//;
+		next if $line =~ /^\s*$/;   # skip blank lines
+		push @lines, "#~ $line";    # match '#~' instruction-line style
+	}
+	close $fh;
+
+	return join("\n", @lines);
 }
 
 # -----------------------------
